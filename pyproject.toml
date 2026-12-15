@@ -1,0 +1,38 @@
+[project]
+name = "stockgrab"
+version = "0.1.0"
+description = "Collect free stock images and videos from Pexels, Pixabay and Unsplash by keyword."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "mitsuhikohara" }]
+requires-python = ">=3.10"
+keywords = ["stock photos", "pexels", "pixabay", "unsplash", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "python-dotenv>=1.0",
+    "requests>=2.31",
+]
+
+[project.urls]
+Repository = "https://github.com/mitsuhikohara/stockgrab"
+
+[project.scripts]
+stockgrab = "stockgrab.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.22,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
