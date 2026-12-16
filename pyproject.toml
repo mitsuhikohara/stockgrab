@@ -24,6 +24,7 @@ Repository = "https://github.com/mitsuhikohara/stockgrab"
 
 [project.scripts]
 stockgrab = "stockgrab.cli:main"
+stockgrab-mock-api = "stockgrab.mock_api:main"
 
 [dependency-groups]
 dev = [

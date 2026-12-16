@@ -2,16 +2,19 @@
 
 from stockgrab.collectors.base import Collector, MediaItem
 
+PIXABAY_API_URL = "https://pixabay.com/api"
+
 
 class PixabayImageCollector(Collector):
     source = "pixabay"
     media_type = "image"
     max_per_page = 200
     min_per_page = 3  # the API rejects per_page < 3
+    default_base_url = PIXABAY_API_URL
 
     def search(self, keyword: str, limit: int) -> list[MediaItem]:
         response = self.http.get(
-            "https://pixabay.com/api/",
+            f"{self.base_url}/",
             params={
                 "key": self.api_key,
                 "q": keyword,

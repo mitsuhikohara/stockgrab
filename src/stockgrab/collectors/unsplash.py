@@ -8,18 +8,21 @@ from stockgrab.collectors.base import Collector, MediaItem
 
 logger = logging.getLogger(__name__)
 
+UNSPLASH_API_URL = "https://api.unsplash.com"
+
 
 class UnsplashImageCollector(Collector):
     source = "unsplash"
     media_type = "image"
     max_per_page = 30
+    default_base_url = UNSPLASH_API_URL
 
     def _headers(self) -> dict:
         return {"Authorization": f"Client-ID {self.api_key}", "Accept-Version": "v1"}
 
     def search(self, keyword: str, limit: int) -> list[MediaItem]:
         response = self.http.get(
-            "https://api.unsplash.com/search/photos",
+            f"{self.base_url}/search/photos",
             headers=self._headers(),
             params={"query": keyword, "per_page": self._page_size(limit)},
             timeout=self.timeout,

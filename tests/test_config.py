@@ -24,3 +24,24 @@ def test_reads_keys_and_counts():
 def test_bad_count_names_the_variable():
     with pytest.raises(ValueError, match="STOCKGRAB_NUM_IMAGES"):
         settings_from_env({"STOCKGRAB_NUM_IMAGES": "many"})
+
+
+def test_api_urls_default_to_the_real_services():
+    s = settings_from_env({})
+    assert (s.pexels_api_url, s.pixabay_api_url, s.unsplash_api_url) == (None, None, None)
+
+
+def test_reads_api_urls():
+    s = settings_from_env({
+        "STOCKGRAB_PEXELS_API_URL": "http://127.0.0.1:8765/pexels",
+        "STOCKGRAB_PIXABAY_API_URL": " ",
+        "STOCKGRAB_UNSPLASH_API_URL": "https://proxy.example/unsplash",
+    })
+    assert s.pexels_api_url == "http://127.0.0.1:8765/pexels"
+    assert s.pixabay_api_url is None  # blank means the real service
+    assert s.unsplash_api_url == "https://proxy.example/unsplash"
+
+
+def test_bad_api_url_names_the_variable():
+    with pytest.raises(ValueError, match="STOCKGRAB_PIXABAY_API_URL"):
+        settings_from_env({"STOCKGRAB_PIXABAY_API_URL": "localhost:8765"})

@@ -5,16 +5,18 @@ from typing import Optional
 from stockgrab.collectors.base import Collector, MediaItem
 
 PREFERRED_VIDEO_WIDTH = 640
+PEXELS_API_URL = "https://api.pexels.com"
 
 
 class PexelsImageCollector(Collector):
     source = "pexels"
     media_type = "image"
     max_per_page = 80
+    default_base_url = PEXELS_API_URL
 
     def search(self, keyword: str, limit: int) -> list[MediaItem]:
         response = self.http.get(
-            "https://api.pexels.com/v1/search",
+            f"{self.base_url}/v1/search",
             headers={"Authorization": self.api_key},
             params={"query": keyword, "per_page": self._page_size(limit)},
             timeout=self.timeout,
@@ -48,10 +50,11 @@ class PexelsVideoCollector(Collector):
     source = "pexels"
     media_type = "video"
     max_per_page = 80
+    default_base_url = PEXELS_API_URL
 
     def search(self, keyword: str, limit: int) -> list[MediaItem]:
         response = self.http.get(
-            "https://api.pexels.com/videos/search",
+            f"{self.base_url}/videos/search",
             headers={"Authorization": self.api_key},
             params={"query": keyword, "per_page": self._page_size(limit)},
             timeout=self.timeout,
