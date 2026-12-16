@@ -3,6 +3,8 @@
 import pytest
 import requests
 
+from stockgrab.mock_api import MockState, respond_to_url
+
 
 class FakeResponse:
     def __init__(self, status_code=200, json_data=None, content=b""):
@@ -34,6 +36,23 @@ class FakeHttp:
                     raise result
                 return result
         return FakeResponse(404)
+
+    def urls(self):
+        return [url for url, _ in self.calls]
+
+
+class MockApiHttp:
+    """Sends requests to `stockgrab.mock_api.respond()` in-process: the mock API without sockets or network."""
+
+    def __init__(self):
+        self.state = MockState()
+        self.calls = []
+
+    def get(self, url, headers=None, params=None, **kwargs):
+        self.calls.append((url, {"headers": headers, "params": params, **kwargs}))
+        response = respond_to_url(url, headers, params, self.state)
+        return FakeResponse(response.status, response.json() if response.content_type == "application/json" else None,
+                            response.body)
 
     def urls(self):
         return [url for url, _ in self.calls]

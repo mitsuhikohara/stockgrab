@@ -49,6 +49,33 @@ Get free keys from the services you want to use:
 Set them as environment variables, or copy [.env.example](.env.example) to `.env` in the folder where you run `stockgrab`.
 Never commit your `.env`.
 
+## Try it without an account (mock API)
+
+stockgrab comes with a local mock of the three APIs that serves made-up data, so you can try it,
+or work on it, without accounts, API keys or network access.
+
+```console
+uv run stockgrab-mock-api
+```
+
+It prints the settings to use (dummy keys and `STOCKGRAB_*_API_URL` pointing at the mock).
+Set them in another terminal and run `stockgrab` as usual. In bash:
+
+```console
+export PEXELS_API_KEY=mock PIXABAY_API_KEY=mock UNSPLASH_ACCESS_KEY=mock
+export STOCKGRAB_PEXELS_API_URL=http://127.0.0.1:8765/pexels
+export STOCKGRAB_PIXABAY_API_URL=http://127.0.0.1:8765/pixabay
+export STOCKGRAB_UNSPLASH_API_URL=http://127.0.0.1:8765/unsplash
+stockgrab "mountain lake"
+```
+
+- Credits name made-up creators ("Sample Creator 01", ...) and pages on the mock server.
+- Each keyword returns the same results every time, so a second run shows the duplicate skipping.
+- Images are generated PNGs. Videos are small placeholder files, not playable videos.
+- `--port` changes the port (default 8765). Stop it with Ctrl+C.
+
+Environment variables you set in the terminal take priority over a `.env` file.
+
 ## Usage
 
 ```console
@@ -63,6 +90,10 @@ stockgrab KEYWORD [KEYWORD ...] [options]
 | `--list` | list downloaded files with their credits |
 | `--summary` | show how many files you have per service |
 | `--debug` | show debug logs |
+
+| Environment variable | Description |
+|----------------------|-------------|
+| `STOCKGRAB_PEXELS_API_URL`, `STOCKGRAB_PIXABAY_API_URL`, `STOCKGRAB_UNSPLASH_API_URL` | use another API address instead of the real service, such as the [mock API](#try-it-without-an-account-mock-api) |
 
 Files are saved like this:
 
@@ -108,10 +139,12 @@ uv sync
 uv run pytest
 ```
 
-Tests never call the real APIs; HTTP is replaced with a fake.
+Tests never call the real APIs; HTTP is replaced with a fake (`FakeHttp`), or with the mock API called in-process (`MockApiHttp`).
 Code is under `src/stockgrab/`: `cli.py` (command line), `config.py` (environment variables),
-`storage.py` (folders, `metadata.json`, duplicate checks) and `collectors/` (one module per service).
-To add a service, subclass `collectors.base.Collector`, implement `search()`, and register it in `collectors/__init__.py`.
+`storage.py` (folders, `metadata.json`, duplicate checks), `collectors/` (one module per service)
+and `mock_api.py` (the mock API).
+To add a service, subclass `collectors.base.Collector`, set `default_base_url`, implement `search()`,
+register it in `collectors/__init__.py`, and add its endpoints to `mock_api.py`.
 
 Issues and pull requests are welcome.
 

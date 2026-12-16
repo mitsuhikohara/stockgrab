@@ -1,3 +1,4 @@
+import pytest
 import requests
 
 from conftest import FakeHttp, FakeResponse
@@ -158,3 +159,36 @@ def test_build_collectors_uses_only_services_with_keys():
     assert build_collectors(Settings()) == []
     sources = [(c.source, c.media_type) for c in build_collectors(Settings(pexels_api_key="p", unsplash_access_key="u"))]
     assert sources == [("pexels", "image"), ("pexels", "video"), ("unsplash", "image")]
+
+
+def test_collectors_use_the_real_apis_by_default():
+    settings = Settings(pexels_api_key="p", pixabay_api_key="x", unsplash_access_key="u")
+    http = FakeHttp()  # answers 404, so search() raises after recording the URL
+    for collector in build_collectors(settings, http):
+        with pytest.raises(requests.HTTPError):
+            collector.search("cat", 3)
+    assert http.urls() == [
+        "https://api.pexels.com/v1/search",
+        "https://api.pexels.com/videos/search",
+        "https://pixabay.com/api/",
+        "https://api.unsplash.com/search/photos",
+    ]
+
+
+def test_base_urls_from_settings_replace_the_real_apis():
+    settings = Settings(
+        pexels_api_key="p", pixabay_api_key="x", unsplash_access_key="u",
+        pexels_api_url="http://localhost:1/pexels/",  # trailing slash is fine
+        pixabay_api_url="http://localhost:1/pixabay",
+        unsplash_api_url="http://localhost:1/unsplash",
+    )
+    http = FakeHttp()  # answers 404, so search() raises after recording the URL
+    for collector in build_collectors(settings, http):
+        with pytest.raises(requests.HTTPError):
+            collector.search("cat", 3)
+    assert http.urls() == [
+        "http://localhost:1/pexels/v1/search",
+        "http://localhost:1/pexels/videos/search",
+        "http://localhost:1/pixabay/",
+        "http://localhost:1/unsplash/search/photos",
+    ]

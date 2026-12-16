@@ -5,7 +5,7 @@
 - [ ] 画像サイズの選択（Pexels: original / large2x / medium、Pixabay: webformat / largeImage、Unsplash: regular / full）
 - [ ] Pixabay の動画検索（`https://pixabay.com/api/videos/`）
 - [ ] クレジット一覧の書き出し（`--credits` で Markdown / CSV）
-- [ ] レート制限（HTTP 429）のときの待機とやり直し
+- [ ] レート制限（HTTP 429）のときの待機とやり直し（模擬APIに 429 を返すモードを足して確かめる）
 - [ ] ダウンロードの並列化
 
 ## いずれ

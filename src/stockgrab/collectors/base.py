@@ -32,11 +32,19 @@ class Collector(ABC):
     source: str = ""
     media_type: str = "image"  # "image" or "video"
     max_per_page: int = 80
+    default_base_url: str = ""  # the service's real API; `base_url` overrides it (e.g. the mock API)
 
-    def __init__(self, api_key: str, http: Optional[requests.Session] = None, timeout: float = DEFAULT_TIMEOUT):
+    def __init__(
+        self,
+        api_key: str,
+        http: Optional[requests.Session] = None,
+        timeout: float = DEFAULT_TIMEOUT,
+        base_url: Optional[str] = None,
+    ):
         self.api_key = api_key
         self.http = http or requests.Session()
         self.timeout = timeout
+        self.base_url = (base_url or self.default_base_url).rstrip("/")
 
     @abstractmethod
     def search(self, keyword: str, limit: int) -> list[MediaItem]:
